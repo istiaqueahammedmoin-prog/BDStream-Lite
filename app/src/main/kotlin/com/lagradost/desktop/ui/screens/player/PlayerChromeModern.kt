@@ -412,13 +412,14 @@ internal fun SeekGlyph(back: Boolean, seconds: Int, glyphSize: Dp = 26.dp) {
 @Composable
 private fun PlayButton(s: PlayerSession) {
     val playing = s.showsPause
+    val gold = Appearance.theme == "gold"
     val source = rememberInteraction()
     val hovered by source.collectIsHoveredAsState()
     val pressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.92f else if (hovered) 1.07f else 1f, glide(200))
     Tooltip("Play / Pause (Space)") {
         Box(
-            Modifier.size(52.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape).background(if (hovered) Color.White else Color(0xFFEDEDF0), CircleShape)
+            Modifier.size(52.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape).background(if (gold) (if (hovered) Color(0xFFF4D878) else Color(0xFFD4AF37)) else if (hovered) Color.White else Color(0xFFEDEDF0), CircleShape)
                 .fluentClickable(source, true, CircleShape, Role.Button) { s.togglePlay() },
             contentAlignment = Alignment.Center,
         ) {
@@ -462,6 +463,7 @@ internal fun ModernSeekBar(s: PlayerSession, modifier: Modifier = Modifier.fillM
     val trackH by animateDpAsState(if (active) 7.dp else 4.dp, glide(220))
     val knob by animateFloatAsState(if (active) 1f else 0f, spring(0.55f, 520f))
     val accent = c.accent
+    val thumbColor = if (Appearance.theme == "gold") accent else Color.White
     // the played part glides between the four position reports a second instead of stepping (drawn only: nothing recomposes)
     val glide = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(s) {
@@ -503,11 +505,11 @@ internal fun ModernSeekBar(s: PlayerSession, modifier: Modifier = Modifier.fillM
                     val to = hx.coerceIn(0f, size.width)
                     if (!s.live && to > size.width * shown) drawRoundRect(Color(0x33FFFFFF), Offset(size.width * shown, y), Size(to - size.width * shown, h), r)
                 }
-                drawRoundRect(accent, Offset(0f, y), Size((size.width * shown).coerceAtLeast(h), h), r)
+                if (shown > 0f) drawRoundRect(accent, Offset(0f, y), Size((size.width * shown).coerceIn(0f, size.width), h), r)
                 if (knob > 0.01f) {
                     val cx = size.width * shown
                     drawCircle(Color(0x40000000), 11.dp.toPx() * knob, Offset(cx, size.height / 2))
-                    drawCircle(Color.White, 7.5.dp.toPx() * knob, Offset(cx, size.height / 2))
+                    drawCircle(thumbColor, 7.5.dp.toPx() * knob, Offset(cx, size.height / 2))
                 }
             },
     ) {
@@ -625,9 +627,10 @@ internal fun SkipPill(label: String, progress: Float?, onClick: () -> Unit, modi
     val fill by animateFloatAsState(progress ?: 0f, tween(if (progress == null) 0 else 1000, easing = LinearEasing))
     val accent = Fluent.colors.accent
     val shape = RoundedCornerShape(50)
+    val gold = Appearance.theme == "gold"
     Row(
-        modifier.height(46.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(Color(0xF5FFFFFF), shape)
-            .drawBehind { if (progress != null) drawRect(accent.copy(alpha = 0.32f), Offset.Zero, Size(size.width * fill, size.height)) }
+        modifier.height(46.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(shape).background(if (gold) Color(0xFFD4AF37) else Color(0xF5FFFFFF), shape)
+            .drawBehind { if (progress != null) drawRect((if (gold) Color.Black else accent).copy(alpha = if (gold) 0.15f else 0.32f), Offset.Zero, Size(size.width * fill, size.height)) }
             .fluentClickable(source, true, shape, Role.Button, onClick).padding(horizontal = 22.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
