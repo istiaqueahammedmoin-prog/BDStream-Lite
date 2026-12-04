@@ -40,7 +40,7 @@ object Themes {
     )
 
     val gold = ThemePreset(
-        "gold", "BDStream Gold", Color(0xFFD4AF37),
+        "gold", "Mstream Gold", Color(0xFFD4AF37),
         Color(0xFF000000), Color(0xFF0D0D0D), Color(0xFF191919), Color(0xFFF5F5F5),
         subtitle = "Pure black & metallic gold",
     )
@@ -158,7 +158,7 @@ object Themes {
 
     fun byId(id: String?): ThemePreset = if (id == null) gold else if (id == classic.id) classic else all.firstOrNull { it.id == id } ?: specials.firstOrNull { it.id == id } ?: classic
 
-    /** First start and reset use BDStream Gold. Classic remains selectable. */
+    /** First start and reset use Mstream Gold. Classic remains selectable. */
     const val DEFAULT_ID = "gold"
 }
 
