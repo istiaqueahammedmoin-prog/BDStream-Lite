@@ -95,7 +95,7 @@ object UpdateCheck {
 
     enum class InstallKind { Setup, Msi, Portable, Other }
 
-    /** The folder of the launcher (`CloudStream.exe`), null when the app does not run from a packaged copy */
+    /** The folder of the launcher (`Mstream.exe`), null when the app does not run from a packaged copy */
     private val launcherDir: File? by lazy {
         System.getProperty("jpackage.app-path")?.let { File(it).absoluteFile.takeIf { f -> f.isFile }?.parentFile }
     }
@@ -122,7 +122,7 @@ object UpdateCheck {
             return runCatching { File(text).canonicalFile == here }.getOrDefault(false)
         }
         val local = System.getenv("LOCALAPPDATA")
-        if (local != null && same(local + "\\CloudStream")) return true
+        if (local != null && same(local + "\\Mstream")) return true
         return runCatching {
             val root = com.sun.jna.platform.win32.WinReg.HKEY_CURRENT_USER
             val base = "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall"
@@ -130,7 +130,7 @@ object UpdateCheck {
                 val path = base + "\\" + key
                 val name = runCatching { com.sun.jna.platform.win32.Advapi32Util.registryGetStringValue(root, path, "DisplayName") }.getOrNull()
                 val windowsInstaller = runCatching { com.sun.jna.platform.win32.Advapi32Util.registryGetIntValue(root, path, "WindowsInstaller") }.getOrNull() == 1
-                if (!windowsInstaller || name == null || !name.equals("CloudStream", ignoreCase = true)) {
+                if (!windowsInstaller || name == null || !name.equals("Mstream", ignoreCase = true)) {
                     false
                 } else {
                     val location = runCatching { com.sun.jna.platform.win32.Advapi32Util.registryGetStringValue(root, path, "InstallLocation") }.getOrNull()
@@ -553,7 +553,7 @@ object UpdateCheck {
      */
     fun install(release: Release, file: File) {
         val kind = installKind
-        val launcher = launcherDir?.let { File(it, "CloudStream.exe") }
+        val launcher = launcherDir?.let { File(it, "Mstream.exe") }
         val launcherPath = System.getProperty("jpackage.app-path")?.takeIf { File(it).isFile }
         if (kind == InstallKind.Other || launcherPath == null || !file.isFile) {
             DesktopPlatform.openExternalBrowser(release.pageUrl)
@@ -590,9 +590,9 @@ object UpdateCheck {
                 script.append("rmdir /s /q \"${cmdPath(extract.absolutePath)}\" 2>NUL\r\nmkdir \"${cmdPath(extract.absolutePath)}\"\r\n")
                 script.append("\"${tar.absolutePath}\" -xf \"${cmdPath(file.absolutePath)}\" -C \"${cmdPath(extract.absolutePath)}\"\r\n")
                 script.append("set \"CS_SRC=\"\r\n")
-                script.append("if exist \"${cmdPath(extract.absolutePath)}\\CloudStream.exe\" set \"CS_SRC=${cmdPath(extract.absolutePath)}\"\r\n")
-                script.append("if not defined CS_SRC for /d %%D in (\"${cmdPath(extract.absolutePath)}\\*\") do if exist \"%%D\\CloudStream.exe\" set \"CS_SRC=%%D\"\r\n")
-                script.append("if not defined CS_SRC (echo no CloudStream.exe in the zip >> \"%CS_LOG%\" & goto restart)\r\n")
+                script.append("if exist \"${cmdPath(extract.absolutePath)}\\Mstream.exe\" set \"CS_SRC=${cmdPath(extract.absolutePath)}\"\r\n")
+                script.append("if not defined CS_SRC for /d %%D in (\"${cmdPath(extract.absolutePath)}\\*\") do if exist \"%%D\\Mstream.exe\" set \"CS_SRC=%%D\"\r\n")
+                script.append("if not defined CS_SRC (echo no Mstream.exe in the zip >> \"%CS_LOG%\" & goto restart)\r\n")
                 script.append("rmdir /s /q \"${cmdPath(File(target, "app").absolutePath)}\"\r\nrmdir /s /q \"${cmdPath(File(target, "runtime").absolutePath)}\"\r\n")
                 script.append("robocopy \"%CS_SRC%\" \"${cmdPath(target.absolutePath)}\" /E /XD data /R:3 /W:1 /NFL /NDL /NJH /NJS >> \"%CS_LOG%\"\r\n")
                 script.append("rmdir /s /q \"${cmdPath(extract.absolutePath)}\" 2>NUL\r\n")
