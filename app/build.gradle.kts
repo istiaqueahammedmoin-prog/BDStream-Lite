@@ -36,7 +36,7 @@ kotlin {
 val appVersion = "4.9.1"
 
 /** This desktop app's own release version: the installer, the About page and the update checker (a GitHub release tag `v<this>`) */
-val desktopVersion = "1.3.0"
+val desktopVersion = "1.0.0"
 
 // Lite packaging is an opt-in build profile: keep all playback and extension dependencies.
 val mstreamLite = providers.gradleProperty("mstreamLite").map { it.toBoolean() }.orElse(false).get()
@@ -859,7 +859,7 @@ compose.desktop {
                 shortcut = true
                 dirChooser = true
                 perUserInstall = true
-                upgradeUuid = "b682a243-7dcf-4c05-bb93-87f91b961a67"
+                upgradeUuid = "918bba3c-0586-46bb-9ee8-1553a3b6c82e"
             }
             linux {
                 iconFile.set(project.file("src/main/icons/icon.png"))
@@ -966,6 +966,7 @@ tasks.register<Copy>("portableDist") {
     val target = rootProject.layout.projectDirectory.dir("dist/Mstream-Portable")
     from(layout.buildDirectory.dir("compose/binaries/main/app/Mstream"))
     from("src/main/splash") { into("app") }
+    from(rootProject.file("LICENSE"))
     into(target)
     doFirst {
         // an older copy must not leave stale jars behind; the data folder stays
@@ -1044,13 +1045,14 @@ tasks.register("installerMsi") {
         image.get().asFile.copyRecursively(root, overwrite = true)
         splash.asFile.copyRecursively(File(root, "app"), overwrite = true)
         compressRuntime(root)
-        trainStartupArchive(root)
+        if (!mstreamLite) trainStartupArchive(root)
+        rootProject.file("LICENSE").copyTo(File(root, "LICENSE"), overwrite = true)
         val jpackage = File(System.getProperty("java.home"), "bin/jpackage.exe")
         val command = listOf(
             jpackage.absolutePath, "--type", "msi", "--app-image", root.absolutePath, "--dest", stage.absolutePath,
             "--name", "Mstream", "--app-version", version, "--vendor", "Mstream", "--description", "Mstream for desktop",
             "--icon", icon.asFile.absolutePath, "--win-per-user-install", "--win-menu", "--win-menu-group", "Mstream",
-            "--win-shortcut", "--win-dir-chooser", "--win-upgrade-uuid", "b682a243-7dcf-4c05-bb93-87f91b961a67",
+            "--win-shortcut", "--win-dir-chooser", "--win-upgrade-uuid", "918bba3c-0586-46bb-9ee8-1553a3b6c82e",
         )
         val proc = ProcessBuilder(command).directory(stage).redirectErrorStream(true).start()
         val log = proc.inputStream.bufferedReader().readText()
