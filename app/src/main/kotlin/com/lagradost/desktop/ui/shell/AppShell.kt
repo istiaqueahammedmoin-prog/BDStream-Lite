@@ -521,7 +521,8 @@ private fun ScreenWarmup() {
                 delay(1000)
             }
         }
-        if (warmed || lowOnMemory()) return@LaunchedEffect
+        // On budget PCs, prioritize browsing over offscreen page composition.
+        if (warmed || lowOnMemory() || com.lagradost.desktop.ui.fluent.Appearance.light) return@LaunchedEffect
         var i = 0
         while (i < 5) {
             if (Navigator.current.route is Route.Player || lowOnMemory()) break
