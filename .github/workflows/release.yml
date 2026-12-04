@@ -35,7 +35,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build portable Windows ZIP only
-        run: ./gradlew :app:portableZip --no-daemon
+        run: ./gradlew :app:portableZip -PmstreamLite=true --no-daemon
 
       - name: Measure package and choose smallest archive
         shell: pwsh
@@ -45,6 +45,8 @@ jobs:
           $zip = $zip[0]
           $stage = Join-Path $env:RUNNER_TEMP "mstream-size-audit"
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath $stage -Force
+          if (-not (Test-Path (Join-Path $stage "Mstream.exe"))) { throw "Portable launcher missing" }
+          if (Test-Path (Join-Path $stage "app/cloudstream.jsa")) { throw "Unexpected pre-generated startup archive in Lite build" }
           $out = Join-Path $PWD "dist/compact"
           New-Item -ItemType Directory -Path $out -Force | Out-Null
           $summary = @("## Mstream package size audit", "", "| Largest packaged files | MiB |", "| --- | ---: |")
@@ -57,7 +59,7 @@ jobs:
           $summary += "", "Total extracted size: $([math]::Round($total / 1MB, 2)) MiB", "Original ZIP: $([math]::Round($zip.Length / 1MB, 2)) MiB"
           $seven = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source
           if (-not $seven) { $seven = Join-Path $env:ProgramFiles "7-Zip/7z.exe" }
-          $archive = Join-Path $out "Mstream-Gold-v0.5-polish-windows-x64.7z"
+          $archive = Join-Path $out "Mstream-Gold-v0.6-lite-windows-x64.7z"
           $selected = $false
           if (Test-Path $seven) {
             Push-Location $stage
@@ -75,10 +77,10 @@ jobs:
           }
           if (-not $selected) {
             if (Test-Path $archive) { Remove-Item -LiteralPath $archive -Force }
-            $archive = Join-Path $out "Mstream-Gold-v0.5-polish-windows-x64.zip"
+            $archive = Join-Path $out "Mstream-Gold-v0.6-lite-windows-x64.zip"
             Copy-Item -LiteralPath $zip.FullName -Destination $archive
           }
-          $summary += "Selected: $([IO.Path]::GetFileName($archive))", "Selected download: $([math]::Round((Get-Item $archive).Length / 1MB, 2)) MiB", "", "Compression changes download size only; runtime files are retained."
+          $summary += "Selected: $([IO.Path]::GetFileName($archive))", "Selected download: $([math]::Round((Get-Item $archive).Length / 1MB, 2)) MiB", "", "Lite excludes optional startup acceleration archives; playback and extension dependencies are retained."
           $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           $summary | Write-Output
           Get-FileHash -LiteralPath $archive -Algorithm SHA256 | Format-List
@@ -86,7 +88,7 @@ jobs:
       - name: Upload smallest verified portable archive
         uses: actions/upload-artifact@v4
         with:
-          name: Mstream-Gold-v0.5-polish
+          name: Mstream-Gold-v0.6-lite
           path: dist/compact/*
           compression-level: 0
           if-no-files-found: error
