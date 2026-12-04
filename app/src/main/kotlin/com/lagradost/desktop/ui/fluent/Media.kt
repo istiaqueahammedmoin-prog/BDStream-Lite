@@ -177,14 +177,15 @@ fun PosterCard(
     val hovered by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { pointerOn && !ScrollActivity.active } }
     val zoomOn = Appearance.hoverZoomOn
     val pressed by source.collectIsPressedAsState()
-    // the card rises on a spring when the pointer comes (a little overshoot) and gives way under a press
-    val liftSpec = FluentMotion.springSoft<Float>()
-    val lift by animateFloatAsState(if (pressed) 0.975f else if (hovered && zoomOn) 1.05f else 1f, liftSpec, label = "lift")
+    // Short eased hover zoom; do not animate layout or the neighboring cards.
+    val liftSpec = FluentMotion.tweenStd<Float>(260)
+    val lift by animateFloatAsState(if (pressed) 0.985f else if (hovered && zoomOn) 1.045f else 1f, liftSpec, label = "lift")
     // the info that comes up on the card (title, play / add / more, score, year): a tween, so it never overshoots
     val info by animateFloatAsState(if (hovered) 1f else 0f, FluentMotion.tweenIn(200), label = "cardInfo")
     val shape = RoundedCornerShape(FluentShapes.card)
     // a flat hairline gives the poster an edge on the black page (brighter under the pointer)
-    val edge = Color.White.copy(alpha = if (hovered) 0.28f else 0.1f)
+    val gold = Appearance.theme == "gold"
+    val edge = if (gold && info > 0.01f) c.accent.copy(alpha = 0.12f + 0.76f * info) else Color.White.copy(alpha = 0.10f + 0.18f * info)
     // the list a title is on is read only while the pointer is on it (a database read per card otherwise)
     // only a title of an extension can be put on the library here (an AniList entry is already on a list, a TMDB title belongs to no extension)
     val owned = item.apiName.isNotBlank() && item.url.isNotBlank() && item !is com.lagradost.desktop.tmdb.TmdbCard && com.lagradost.cloudstream3.APIHolder.getApiFromNameNull(item.apiName) != null
@@ -208,7 +209,7 @@ fun PosterCard(
                     .fillMaxWidth()
                     .aspectRatio(if (landscape) 16f / 9f else 2f / 3f)
                     .graphicsLayer { scaleX = lift; scaleY = lift }
-                    .let { if (info > 0.05f) it.shadow((16 * info).dp, shape, clip = false, ambientColor = Color.Black, spotColor = Color.Black) else it.lightShadow(shape, 4.dp) }
+                    .let { if (gold) it else if (info > 0.05f) it.shadow((16 * info).dp, shape, clip = false, ambientColor = Color.Black, spotColor = Color.Black) else it.lightShadow(shape, 4.dp) }
                     .clip(shape)
                     .hairBorder(edge, shape),
             ) {
@@ -236,13 +237,13 @@ fun PosterCard(
                 }
                 item.watchedFraction()?.let { f ->
                     Box(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
-                        ProgressBar(f, height = 3.dp, color = c.text)
+                        ProgressBar(f, height = 3.dp, color = if (gold) c.accent else c.text)
                     }
                 }
             }
-            Box(Modifier.height(8.dp))
+            Box(Modifier.height(if (gold) 6.dp else 8.dp))
             // the title stays under the card; under the pointer it is a little brighter
-            if (item.name.isNotBlank()) FText(item.name, style = Fluent.type.body, color = if (hovered) c.text else c.textSecondary, maxLines = 1, modifier = Modifier.padding(horizontal = 2.dp))
+            if (item.name.isNotBlank()) FText(item.name, style = Fluent.type.body, color = if (hovered && gold) c.accentText else if (hovered) c.text else c.textSecondary, maxLines = 1, modifier = Modifier.padding(horizontal = 2.dp))
             val sub = subtitle ?: if (showType) typeLabel(item.type) else null
             if (sub != null) FText(sub, style = Fluent.type.caption, color = c.textSecondary, maxLines = 1, modifier = Modifier.padding(horizontal = 2.dp))
         }
