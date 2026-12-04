@@ -29,7 +29,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Generate Mstream brand assets
-        run: java -Djava.awt.headless=true tools/MstreamBrand.java
+        shell: pwsh
+        run: |
+          & java '-Djava.awt.headless=true' 'tools/MstreamBrand.java'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build portable Windows ZIP only
         run: ./gradlew :app:portableZip --no-daemon
