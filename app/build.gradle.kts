@@ -38,6 +38,9 @@ val appVersion = "4.9.1"
 /** This desktop app's own release version: the installer, the About page and the update checker (a GitHub release tag `v<this>`) */
 val desktopVersion = "1.3.0"
 
+// Lite packaging is an opt-in build profile: keep all playback and extension dependencies.
+val mstreamLite = providers.gradleProperty("mstreamLite").map { it.toBoolean() }.orElse(false).get()
+
 /**
  * Generates com.lagradost.cloudstream3.R and packages the resources: the Android libraries' res/
  * (Material, AppCompat, ... from their AARs, like the Android build merges them) under the upstream
@@ -838,7 +841,7 @@ compose.desktop {
             // forward slashes: jpackage drops backslashes from java options
             "-XX:SharedArchiveFile=\$APPDIR/cloudstream.jsa",
             "-splash:\$APPDIR/splash.png",
-        )
+        ).filterNot { arg -> mstreamLite && (arg == "-XX:+AutoCreateSharedArchive" || arg.startsWith("-XX:SharedArchiveFile=")) }
         nativeDistributions {
             // native files the app loads straight from the install folder (app/resources): libmpv and the WebView2 loader
             appResourcesRootDir.set(project.layout.projectDirectory.dir("native"))
@@ -977,7 +980,14 @@ tasks.register<Copy>("portableDist") {
         // for a window that flickers or is blank: starts the app drawing with the processor (and keeps that choice, see Graphics.choiceFromArgs)
         target.file("Mstream (safe graphics).cmd").asFile.writeText("@echo off\r\nstart \"\" \"%~dp0Mstream.exe\" --safe-graphics\r\n")
         compressRuntime(target.asFile)
-        trainStartupArchive(target.asFile)
+        if (mstreamLite) {
+            // Omit the generated application and base Java startup archives in the Lite package.
+            // The JVM can still start normally without these optional caches.
+            File(target.asFile, "app/cloudstream.jsa").delete()
+            println("Mstream Lite: skipping startup archive training")
+        } else {
+            trainStartupArchive(target.asFile)
+        }
     }
 }
 
