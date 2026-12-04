@@ -5,6 +5,7 @@ import java.awt.Window
 import java.awt.image.BufferedImage
 import java.awt.Color
 import java.awt.geom.Path2D
+import javax.imageio.ImageIO
 
 /** The Mstream Gold logo for the taskbar, Alt+Tab and the window; the exe itself gets icon.ico from the packaging */
 object AppIcon {
@@ -24,6 +25,8 @@ object AppIcon {
     }
 
     private fun build(): List<BufferedImage>? {
+        val branded = runCatching { AppIcon::class.java.classLoader.getResourceAsStream("app-icon.png")?.use { ImageIO.read(it) } }.getOrNull()
+        if (branded != null) return SIZES.map { scale(branded, it) }
         val source = BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB)
         val g = source.createGraphics()
         try {
