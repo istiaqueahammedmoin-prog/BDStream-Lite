@@ -6,7 +6,7 @@ import java.awt.image.BufferedImage
 import java.awt.Color
 import java.awt.geom.Path2D
 
-/** The BDStream Gold logo for the taskbar, Alt+Tab and the window; the exe itself gets icon.ico from the packaging */
+/** The Mstream Gold logo for the taskbar, Alt+Tab and the window; the exe itself gets icon.ico from the packaging */
 object AppIcon {
     private val SIZES = intArrayOf(16, 20, 24, 32, 40, 48, 64, 128, 256)
 
@@ -15,7 +15,7 @@ object AppIcon {
 
     /** Own identity for the taskbar (not "java"), so the window shows its own icon and groups under it */
     fun setAppId() {
-        runCatching { com.sun.jna.platform.win32.Shell32.INSTANCE.SetCurrentProcessExplicitAppUserModelID(com.sun.jna.WString("BDStreamLite.Desktop")) }
+        runCatching { com.sun.jna.platform.win32.Shell32.INSTANCE.SetCurrentProcessExplicitAppUserModelID(com.sun.jna.WString("Mstream.Desktop")) }
     }
 
     /** Scales the icon in the background at start; getScaledInstance on the UI thread took 1.7 s while the window opened */
