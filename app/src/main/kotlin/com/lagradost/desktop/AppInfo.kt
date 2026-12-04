@@ -20,11 +20,11 @@ object AppInfo {
     /** The community server: chat, help, ideas */
     const val DISCORD_URL = "https://discord.gg/9XJQx8eYSG"
 
-    /** The product name with its system: "BDStream Lite for Windows", or "for Linux" on the experimental Linux build */
+    /** The product name with its system: "Mstream for Windows", or "for Linux" on the experimental Linux build */
     val productName: String = when {
-        DesktopPlatform.isWindows -> "BDStream Lite for Windows"
-        DesktopPlatform.isMac -> "BDStream Lite for macOS"
-        else -> "BDStream Lite for Linux"
+        DesktopPlatform.isWindows -> "Mstream for Windows"
+        DesktopPlatform.isMac -> "Mstream for macOS"
+        else -> "Mstream for Linux"
     }
 
     /** Donations from India (UPI and cards) */
