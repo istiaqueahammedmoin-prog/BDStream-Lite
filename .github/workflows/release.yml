@@ -28,20 +28,15 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Build MSI installer and Portable ZIP
-        run: ./gradlew :app:installerMsi :app:portableZip --no-daemon
+      - name: Build portable Windows ZIP only
+        run: ./gradlew :app:portableZip --no-daemon
 
-      - name: Build Inno Setup installer (-setup.exe)
+      - name: Name portable package
         shell: pwsh
         run: |
-          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) {
-            choco install innosetup --yes
-          }
-          $ver = if ("${{ inputs.version }}" -ne "") { "${{ inputs.version }}" } else {
-            (Select-String -Path "app/build.gradle.kts" -Pattern 'val desktopVersion = "([^"]+)"').Matches.Groups[1].Value
-          }
-          & $iscc "/DAppVersion=$ver" "tools\installer\cloudstream.iss"
+          $zip = @(Get-ChildItem "dist/release/*-windows-x64-portable.zip")
+          if ($zip.Count -ne 1) { throw "Expected exactly one portable ZIP" }
+          Rename-Item $zip[0].FullName "BDStream-Lite-Gold-v0.2-windows-x64-portable.zip"
 
       - name: Print SHA-256 checksums
         shell: pwsh
@@ -51,11 +46,10 @@ jobs:
             Write-Host "$($_.Name)  SHA256: $hash"
           }
 
-      - name: Upload release installers
+      - name: Upload portable Windows package
         uses: actions/upload-artifact@v4
         with:
-          name: CloudStream-Windows-Release
+          name: BDStream-Lite-Gold-v0.2
           path: |
-            dist/release/*.exe
-            dist/release/*.msi
-            dist/release/*.zip
+            dist/release/BDStream-Lite-Gold-v0.2-windows-x64-portable.zip
+          if-no-files-found: error
