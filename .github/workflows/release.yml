@@ -36,7 +36,7 @@ jobs:
         run: |
           $zip = @(Get-ChildItem "dist/release/*-windows-x64-portable.zip")
           if ($zip.Count -ne 1) { throw "Expected exactly one portable ZIP" }
-          Rename-Item $zip[0].FullName "BDStream-Lite-Gold-v0.2-windows-x64-portable.zip"
+          Rename-Item $zip[0].FullName "Mstream-Gold-v0.3-windows-x64-portable.zip"
 
       - name: Print SHA-256 checksums
         shell: pwsh
@@ -49,7 +49,7 @@ jobs:
       - name: Upload portable Windows package
         uses: actions/upload-artifact@v4
         with:
-          name: BDStream-Lite-Gold-v0.2
+          name: Mstream-Gold-v0.3
           path: |
-            dist/release/BDStream-Lite-Gold-v0.2-windows-x64-portable.zip
+            dist/release/Mstream-Gold-v0.3-windows-x64-portable.zip
           if-no-files-found: error
