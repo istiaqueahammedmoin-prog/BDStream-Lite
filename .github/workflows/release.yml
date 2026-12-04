@@ -28,6 +28,9 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      - name: Generate Mstream brand assets
+        run: java -Djava.awt.headless=true tools/MstreamBrand.java
+
       - name: Build portable Windows ZIP only
         run: ./gradlew :app:portableZip --no-daemon
 
@@ -51,7 +54,7 @@ jobs:
           $summary += "", "Total extracted size: $([math]::Round($total / 1MB, 2)) MiB", "Original ZIP: $([math]::Round($zip.Length / 1MB, 2)) MiB"
           $seven = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source
           if (-not $seven) { $seven = Join-Path $env:ProgramFiles "7-Zip/7z.exe" }
-          $archive = Join-Path $out "Mstream-Gold-v0.4-compact-windows-x64.7z"
+          $archive = Join-Path $out "Mstream-Gold-v0.5-polish-windows-x64.7z"
           $selected = $false
           if (Test-Path $seven) {
             Push-Location $stage
@@ -69,7 +72,7 @@ jobs:
           }
           if (-not $selected) {
             if (Test-Path $archive) { Remove-Item -LiteralPath $archive -Force }
-            $archive = Join-Path $out "Mstream-Gold-v0.4-compact-windows-x64.zip"
+            $archive = Join-Path $out "Mstream-Gold-v0.5-polish-windows-x64.zip"
             Copy-Item -LiteralPath $zip.FullName -Destination $archive
           }
           $summary += "Selected: $([IO.Path]::GetFileName($archive))", "Selected download: $([math]::Round((Get-Item $archive).Length / 1MB, 2)) MiB", "", "Compression changes download size only; runtime files are retained."
@@ -80,7 +83,7 @@ jobs:
       - name: Upload smallest verified portable archive
         uses: actions/upload-artifact@v4
         with:
-          name: Mstream-Gold-v0.4-compact
+          name: Mstream-Gold-v0.5-polish
           path: dist/compact/*
           compression-level: 0
           if-no-files-found: error
