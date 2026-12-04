@@ -139,9 +139,9 @@ object Appearance {
     var navStyle by mutableStateOf(NavStyle.Hover)
 
     /** Corner radius of cards, posters and dialogs (dp); controls use half of it */
-    var cornerRadius by mutableIntStateOf(12)
+    var cornerRadius by mutableIntStateOf(8)
     var density by mutableStateOf(Density.Standard)
-    var posterSize by mutableStateOf(PosterSize.Large)
+    var posterSize by mutableStateOf(PosterSize.Medium)
     var backdrop by mutableStateOf(Backdrop.Black)
 
     /** See-through bars and panels over artwork */
@@ -170,7 +170,7 @@ object Appearance {
     var playerStyle by mutableStateOf(PlayerStyle.Modern)
 
     /** The animated logo while the app starts */
-    var startupAnimation by mutableStateOf(true)
+    var startupAnimation by mutableStateOf(false)
 
     /** How primary buttons, active chips and pill tabs are filled (White by default so the default look is untouched) */
     var buttonStyle by mutableStateOf(ButtonStyle.Solid)
@@ -318,10 +318,10 @@ object Appearance {
             val savedNav = p.getString(PREFIX + "nav", null)
             navPosition = if (!cinema && (savedNav == null || savedNav == "Top")) NavPosition.Floating else enumOf(savedNav, NavPosition.Floating)
             navStyle = enumOf(p.getString(PREFIX + "nav_style", null), NavStyle.Hover)
-            cornerRadius = p.getInt(PREFIX + "radius", 12).coerceIn(0, 28)
+            cornerRadius = p.getInt(PREFIX + "radius", 8).coerceIn(0, 28)
             density = enumOf(p.getString(PREFIX + "density", null), Density.Standard)
             val savedPoster = p.getString(PREFIX + "poster", null)
-            posterSize = if (!cinema && (savedPoster == null || savedPoster == "Medium")) PosterSize.Large else enumOf(savedPoster, PosterSize.Large)
+            posterSize = enumOf(savedPoster, PosterSize.Medium)
             // the minimal look (2026-10-07): a flat page by default; once, an older saved "Ambient" becomes "Solid" too (it can be picked again)
             val savedBackdrop = if (!p.getBoolean(PREFIX + "minimal_v1", false)) null else p.getString(PREFIX + "backdrop", null)
             backdrop = if (!cinema && (savedBackdrop == null || savedBackdrop == "Solid")) Backdrop.Black else enumOf(savedBackdrop, Backdrop.Black)
@@ -330,7 +330,7 @@ object Appearance {
             performance = enumOf(p.getString(PREFIX + "performance", null), PerformanceMode.Auto)
             uiScale = p.getFloat(PREFIX + "scale", 1f).coerceIn(0.8f, 1.4f)
             playerStyle = enumOf(p.getString(PREFIX + "player", null), PlayerStyle.Modern)
-            startupAnimation = p.getBoolean(PREFIX + "startup", true)
+            startupAnimation = p.getBoolean(PREFIX + "startup", false)
             hoverZoom = p.getBoolean(PREFIX + "hover_zoom", true)
             buttonStyle = enumOf(p.getString(PREFIX + "btn_style", null), ButtonStyle.Solid)
             surfaceTint = enumOf(p.getString(PREFIX + "surface_tint", null), SurfaceTint.Balanced)
@@ -444,9 +444,9 @@ object Appearance {
 
     fun reset() {
         touchSwipes = TouchSwipes.Auto
-        navPosition = NavPosition.Floating; navStyle = NavStyle.Hover; cornerRadius = 12; density = Density.Standard
-        posterSize = PosterSize.Large; backdrop = Backdrop.Black; buttonStyle = ButtonStyle.Solid; surfaceTint = SurfaceTint.Balanced; navAccentPill = true; glass = false; motion = Motion.Reduced; performance = PerformanceMode.Auto; uiScale = 1f
-        playerStyle = PlayerStyle.Modern; startupAnimation = true; hoverZoom = true; smoothMotion = true; nativePlayer = false; smoothSources = true; downloadQuality = com.lagradost.desktop.net.DownloadQuality.Fhd; hideTitleBar = true; upscaler = Upscaler.Off; autoSkipStamps = false; autoSkipDelay5s = false; showRemainingTime = false; dockAutoHide = false; dimmer = 0f; tmdbEnabled = true; seekPreviews = true; controlsHideSeconds = 2; controlsGuard = true; tmdbRegion = ""; theme = Themes.DEFAULT_ID; palette = Themes.DEFAULT_ID; themeGlow = false; skinLayout = true; hideSpoilers = true; hideSpoilerTitles = false
+        navPosition = NavPosition.Floating; navStyle = NavStyle.Hover; cornerRadius = 8; density = Density.Standard
+        posterSize = PosterSize.Medium; backdrop = Backdrop.Black; buttonStyle = ButtonStyle.Solid; surfaceTint = SurfaceTint.Balanced; navAccentPill = true; glass = false; motion = Motion.Reduced; performance = PerformanceMode.Auto; uiScale = 1f
+        playerStyle = PlayerStyle.Modern; startupAnimation = false; hoverZoom = true; smoothMotion = true; nativePlayer = false; smoothSources = true; downloadQuality = com.lagradost.desktop.net.DownloadQuality.Fhd; hideTitleBar = true; upscaler = Upscaler.Off; autoSkipStamps = false; autoSkipDelay5s = false; showRemainingTime = false; dockAutoHide = false; dimmer = 0f; tmdbEnabled = true; seekPreviews = true; controlsHideSeconds = 2; controlsGuard = true; tmdbRegion = ""; theme = Themes.DEFAULT_ID; palette = Themes.DEFAULT_ID; themeGlow = false; skinLayout = true; hideSpoilers = true; hideSpoilerTitles = false
         FluentSettings.chooseAccent(null)
         FluentSettings.chooseButtonColor(null)
         save()
