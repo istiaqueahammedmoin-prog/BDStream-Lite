@@ -7,7 +7,7 @@ import com.lagradost.cloudstream3.BuildConfig
  * (update/UpdateCheck.kt) downloads and installs them from there.
  */
 object AppInfo {
-    const val REPO = "lelouchcodes11/cs3d"
+    const val REPO = "istiaqueahammedmoin-prog/BDStream-Lite"
     const val REPO_URL = "https://github.com/$REPO"
     const val RELEASES_URL = "$REPO_URL/releases"
 
@@ -20,11 +20,11 @@ object AppInfo {
     /** The community server: chat, help, ideas */
     const val DISCORD_URL = "https://discord.gg/9XJQx8eYSG"
 
-    /** The product name with its system: "CloudStream for Windows", or "for Linux" on the experimental Linux build */
+    /** The product name with its system: "BDStream Lite for Windows", or "for Linux" on the experimental Linux build */
     val productName: String = when {
-        DesktopPlatform.isWindows -> "CloudStream for Windows"
-        DesktopPlatform.isMac -> "CloudStream for macOS"
-        else -> "CloudStream for Linux"
+        DesktopPlatform.isWindows -> "BDStream Lite for Windows"
+        DesktopPlatform.isMac -> "BDStream Lite for macOS"
+        else -> "BDStream Lite for Linux"
     }
 
     /** Donations from India (UPI and cards) */
