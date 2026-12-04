@@ -201,7 +201,8 @@ fun HomeScreen() {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // the interface of a special theme (Netflix) has its own billboard, row titles and spacing
         val skin = com.lagradost.desktop.ui.fluent.Skins.spec
-        val heroHeight = if (skin != null) skinHeroHeight(maxHeight) else (maxHeight * 0.8f).coerceIn(440.dp, 840.dp)
+        val goldHome = com.lagradost.desktop.ui.fluent.Appearance.theme == "gold"
+        val heroHeight = if (skin != null) skinHeroHeight(maxHeight) else if (goldHome) (maxHeight * 0.60f).coerceIn(340.dp, 640.dp) else (maxHeight * 0.8f).coerceIn(440.dp, 840.dp)
         // Netflix lays its first row over the foot of the banner
         val overlap = if (skin != null) SkinRowOverlap else 0.dp
         fun Modifier.climb(): Modifier = if (overlap == 0.dp) this else this.layout { measurable, constraints ->
@@ -783,7 +784,7 @@ private fun ResumeCard(card: SearchResponse, width: Dp, subtitle: String?, menu:
                     if (!subtitle.isNullOrBlank()) FText(subtitle, style = Fluent.type.caption, color = Color(0xCCFFFFFF), maxLines = 1)
                 }
                 fraction?.let { f ->
-                    Box(Modifier.align(Alignment.BottomStart).fillMaxWidth()) { com.lagradost.desktop.ui.fluent.ProgressBar(f, height = 3.dp, color = Color.White.copy(alpha = 0.92f)) }
+                    Box(Modifier.align(Alignment.BottomStart).fillMaxWidth()) { com.lagradost.desktop.ui.fluent.ProgressBar(f, height = 3.dp, color = if (com.lagradost.desktop.ui.fluent.Appearance.theme == "gold") Fluent.colors.accent else Color.White.copy(alpha = 0.92f)) }
                 }
             }
         }
