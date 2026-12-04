@@ -34,6 +34,19 @@ jobs:
           & java '-Djava.awt.headless=true' 'tools/MstreamBrand.java'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Run application and Android compatibility unit tests
+        run: ./gradlew :app:test :android:test --no-daemon
+
+      - name: Upload regression test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mstream-v0.9-test-reports
+          path: |
+            app/build/reports/tests/
+            android/build/reports/tests/
+          if-no-files-found: warn
+
       - name: Build portable Windows ZIP only
         run: ./gradlew :app:portableZip -PmstreamLite=true --no-daemon
 
@@ -45,7 +58,16 @@ jobs:
           $zip = $zip[0]
           $stage = Join-Path $env:RUNNER_TEMP "mstream-size-audit"
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath $stage -Force
-          if (-not (Test-Path (Join-Path $stage "Mstream.exe"))) { throw "Portable launcher missing" }
+          $required = @("Mstream.exe", "portable.txt", "app/Mstream.cfg", "app/splash.png", "app/resources/mpv-2.dll", "app/skiko-windows-x64.dll", "runtime/lib/modules", "runtime/bin/server/jvm.dll")
+          foreach ($relative in $required) {
+            $item = Get-Item -LiteralPath (Join-Path $stage $relative) -ErrorAction Stop
+            if ($item.PSIsContainer -or $item.Length -eq 0) { throw "Missing or empty required file: $relative" }
+          }
+          if (-not (Get-ChildItem -LiteralPath (Join-Path $stage "app") -Filter "app-*.jar" -File)) { throw "Application JAR missing" }
+          if (Test-Path (Join-Path $stage "data")) { throw "Portable package must not include user data" }
+          $dll = Get-Item -LiteralPath (Join-Path $stage "app/resources/mpv-2.dll")
+          if ($dll.Length -lt 1MB) { throw "mpv DLL appears incomplete; check Git LFS" }
+          Write-Output "Required package files verified."
           if (Test-Path (Join-Path $stage "app/cloudstream.jsa")) { throw "Unexpected pre-generated startup archive in Lite build" }
           $out = Join-Path $PWD "dist/compact"
           New-Item -ItemType Directory -Path $out -Force | Out-Null
@@ -59,7 +81,7 @@ jobs:
           $summary += "", "Total extracted size: $([math]::Round($total / 1MB, 2)) MiB", "Original ZIP: $([math]::Round($zip.Length / 1MB, 2)) MiB"
           $seven = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source
           if (-not $seven) { $seven = Join-Path $env:ProgramFiles "7-Zip/7z.exe" }
-          $archive = Join-Path $out "Mstream-Gold-v0.8-premium-windows-x64.7z"
+          $archive = Join-Path $out "Mstream-Gold-v0.9-stability-windows-x64.7z"
           $selected = $false
           if (Test-Path $seven) {
             Push-Location $stage
@@ -77,18 +99,20 @@ jobs:
           }
           if (-not $selected) {
             if (Test-Path $archive) { Remove-Item -LiteralPath $archive -Force }
-            $archive = Join-Path $out "Mstream-Gold-v0.8-premium-windows-x64.zip"
+            $archive = Join-Path $out "Mstream-Gold-v0.9-stability-windows-x64.zip"
             Copy-Item -LiteralPath $zip.FullName -Destination $archive
           }
           $summary += "Selected: $([IO.Path]::GetFileName($archive))", "Selected download: $([math]::Round((Get-Item $archive).Length / 1MB, 2)) MiB", "", "Lite excludes optional startup acceleration archives; playback and extension dependencies are retained."
           $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
           $summary | Write-Output
-          Get-FileHash -LiteralPath $archive -Algorithm SHA256 | Format-List
+          $hash = Get-FileHash -LiteralPath $archive -Algorithm SHA256
+          $hash | Format-List
+          "$($hash.Hash.ToLowerInvariant())  $([IO.Path]::GetFileName($archive))" | Set-Content -LiteralPath "$archive.sha256" -Encoding ascii
 
       - name: Upload smallest verified portable archive
         uses: actions/upload-artifact@v4
         with:
-          name: Mstream-Gold-v0.8-premium
+          name: Mstream-Gold-v0.9-stability
           path: dist/compact/*
           compression-level: 0
           if-no-files-found: error
