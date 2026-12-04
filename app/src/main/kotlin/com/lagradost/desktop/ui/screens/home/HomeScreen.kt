@@ -212,7 +212,7 @@ fun HomeScreen() {
         val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 160 } }
         TopBarOverlay(scrolled)
         val cardWidth = com.lagradost.desktop.ui.fluent.Appearance.posterSize.width * (if (maxWidth >= 1008.dp) 1.05f else 0.92f)
-        val space = com.lagradost.desktop.ui.fluent.Appearance.space(38.dp)
+        val space = com.lagradost.desktop.ui.fluent.Appearance.space(if (com.lagradost.desktop.ui.fluent.Appearance.theme == "gold") 30.dp else 38.dp)
 
         FluentScrollbar(listState, com.lagradost.desktop.ui.shell.TopBarHeight)
         // the rows of the next screenful are composed while the page is idle (see composeAhead), not in the frames of the first scroll
