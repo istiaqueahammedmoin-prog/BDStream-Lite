@@ -39,14 +39,14 @@ object ImageLoader {
     internal fun buildImageLoader(context: android.content.Context): ImageLoader {
         val isBrokenHardware = hasPotentialBrokenHardware()
         return ImageLoader.Builder(PlatformContext.INSTANCE)
-            .crossfade(200)
+            .crossfade(140)
             .allowHardware(SDK_INT >= 28 && !isBrokenHardware)
             .diskCachePolicy(CachePolicy.ENABLED)
             .networkCachePolicy(CachePolicy.ENABLED)
             .memoryCache {
                 // desktop: the decoded pictures are Skia bitmaps in native memory, which the Java heap size says nothing about: 10 % of a 3.5 GB maximum heap
                 // let them take 350 MB on a PC that often has less than 2 GB free. 160 MB holds some 150 posters and the banners of the page in view.
-                MemoryCache.Builder().maxSizeBytes((if (com.lagradost.desktop.platform.HighPerformance.lightAtStart) 64L else if (com.lagradost.desktop.platform.HighPerformance.atStart) 512L else 160L) * 1024 * 1024)
+                MemoryCache.Builder().maxSizeBytes((if (com.lagradost.desktop.platform.HighPerformance.lightAtStart) 64L else if (com.lagradost.desktop.platform.HighPerformance.atStart) 512L else 128L) * 1024 * 1024)
                     .strongReferencesEnabled(false)
                     .build()
             }
@@ -66,7 +66,7 @@ object ImageLoader {
                 // (cast, posters, gallery, episode stills) comes from image.tmdb.org, so 5 at a time left most of a page grey for seconds
                 add(OkHttpNetworkFetcherFactory(callFactory = {
                     buildDefaultClient(context).newBuilder()
-                        .dispatcher(okhttp3.Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = Integer.getInteger("cloudstream.imagehost", if (com.lagradost.desktop.platform.HighPerformance.atStart) 32 else 16) })
+                        .dispatcher(okhttp3.Dispatcher().apply { maxRequests = if (com.lagradost.desktop.platform.HighPerformance.atStart) 64 else 40; maxRequestsPerHost = Integer.getInteger("cloudstream.imagehost", if (com.lagradost.desktop.platform.HighPerformance.atStart) 32 else if (com.lagradost.desktop.platform.HighPerformance.lightAtStart) 8 else 12) })
                         // a picture without a User-Agent went out as OkHttp's "okhttp/x", which image hosts refuse: Wikimedia (where most TV playlist logos
                         // live) answered 403/429 (measured 2026-11-18; 200 with a browser's). The extensions' own requests carry the browser's too.
                         .addInterceptor { chain -> chain.request().let { r -> chain.proceed(if (r.header("User-Agent") == null) r.newBuilder().header("User-Agent", com.lagradost.cloudstream3.USER_AGENT).build() else r) } }
