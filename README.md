@@ -1,3 +1,25 @@
+# Mstream for Windows
+
+Mstream is an independent GPL-3.0 fork of [CS3D / CloudStream for Windows](https://github.com/lelouchcodes11/cs3d). It retains the upstream extension engine and mpv player, with a black-and-gold interface and compact Windows packaging. Credit and copyright remain with the upstream authors and contributors.
+
+## Mstream 1.0.0 release candidate
+
+- Windows 10/11, x64.
+- **MSI:** install for the current Windows user. Choose a new folder, not an existing CS3D or portable installation.
+- **Portable ZIP:** extract the entire archive to a new folder and open `Mstream.exe`. A smaller 7z archive may also be available.
+- No media or third-party extensions are bundled. Use only sources you are authorized to access.
+- Back up your previous portable `data` folder before migrating. Older Mstream test builds reported upstream version 1.3.0 internally, so install 1.0.0 manually; they will not recognize it as a newer version.
+- Verify the SHA-256 checksum against the corresponding published package. The installer is not code-signed.
+- The installer and actual playback must be tested before publishing the stable release.
+
+[Releases](https://github.com/istiaqueahammedmoin-prog/BDStream-Lite/releases) · [Source code](https://github.com/istiaqueahammedmoin-prog/BDStream-Lite/tree/mstream-v1.0-release) · [License](LICENSE)
+
+---
+
+## Original upstream documentation (CS3D)
+
+The material below is retained for attribution and upstream technical reference. Its download, support and donation links describe the original project, not Mstream.
+
 <p align="center">
   <img src="app/src/main/icons/icon.png" width="96" height="96" alt="CloudStream for Windows icon">
 </p>
