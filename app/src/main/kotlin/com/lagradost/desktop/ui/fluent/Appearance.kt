@@ -145,9 +145,9 @@ object Appearance {
     var backdrop by mutableStateOf(Backdrop.Black)
 
     /** See-through bars and panels over artwork */
-    var glass by mutableStateOf(true)
+    var glass by mutableStateOf(false)
     /** What the user chose for animations; [motion] is what is in force (a weak PC does not get Full, see [light]) */
-    var motionChoice by mutableStateOf(Motion.Full)
+    var motionChoice by mutableStateOf(Motion.Reduced)
     var motion: Motion
         get() = if (light && motionChoice == Motion.Full) Motion.Reduced else motionChoice
         set(value) { motionChoice = value }
@@ -173,13 +173,13 @@ object Appearance {
     var startupAnimation by mutableStateOf(true)
 
     /** How primary buttons, active chips and pill tabs are filled (White by default so the default look is untouched) */
-    var buttonStyle by mutableStateOf(ButtonStyle.White)
+    var buttonStyle by mutableStateOf(ButtonStyle.Solid)
 
     /** How strongly cards, controls and borders are tinted when a colour theme is active */
     var surfaceTint by mutableStateOf(SurfaceTint.Balanced)
 
     /** Whether the active pill in the navigation bar / dock uses the button/accent colour (off by default so default nav bar is untouched) */
-    var navAccentPill by mutableStateOf(false)
+    var navAccentPill by mutableStateOf(true)
 
     /** Backwards-compatible alias for whether primary buttons use contrast white */
     var whitePrimary: Boolean
@@ -268,10 +268,10 @@ object Appearance {
     var tmdbRegion by mutableStateOf("")
 
     /** The theme (see Themes): Default, with the palette of Settings > Colors, or Netflix (tinted surfaces, accent and interface) */
-    var theme by mutableStateOf("classic")
+    var theme by mutableStateOf(Themes.DEFAULT_ID)
 
     /** The colour palette of the Default theme (Settings > Colors): kept while a special theme is on, so going back to Default brings it back */
-    var palette by mutableStateOf("classic")
+    var palette by mutableStateOf(Themes.DEFAULT_ID)
 
     /** Two soft colour glows behind the pages (off by default) */
     var themeGlow by mutableStateOf(false)
@@ -325,16 +325,16 @@ object Appearance {
             // the minimal look (2026-10-07): a flat page by default; once, an older saved "Ambient" becomes "Solid" too (it can be picked again)
             val savedBackdrop = if (!p.getBoolean(PREFIX + "minimal_v1", false)) null else p.getString(PREFIX + "backdrop", null)
             backdrop = if (!cinema && (savedBackdrop == null || savedBackdrop == "Solid")) Backdrop.Black else enumOf(savedBackdrop, Backdrop.Black)
-            glass = p.getBoolean(PREFIX + "glass", true)
-            motion = enumOf(p.getString(PREFIX + "motion", null), Motion.Full)
+            glass = p.getBoolean(PREFIX + "glass", false)
+            motion = enumOf(p.getString(PREFIX + "motion", null), Motion.Reduced)
             performance = enumOf(p.getString(PREFIX + "performance", null), PerformanceMode.Auto)
             uiScale = p.getFloat(PREFIX + "scale", 1f).coerceIn(0.8f, 1.4f)
             playerStyle = enumOf(p.getString(PREFIX + "player", null), PlayerStyle.Modern)
             startupAnimation = p.getBoolean(PREFIX + "startup", true)
             hoverZoom = p.getBoolean(PREFIX + "hover_zoom", true)
-            buttonStyle = enumOf(p.getString(PREFIX + "btn_style", null), ButtonStyle.White)
+            buttonStyle = enumOf(p.getString(PREFIX + "btn_style", null), ButtonStyle.Solid)
             surfaceTint = enumOf(p.getString(PREFIX + "surface_tint", null), SurfaceTint.Balanced)
-            navAccentPill = p.getBoolean(PREFIX + "nav_colored_pill", false)
+            navAccentPill = p.getBoolean(PREFIX + "nav_colored_pill", true)
             smoothMotion = p.getBoolean(PREFIX + "smooth_motion", true)
             nativePlayer = p.getBoolean(PREFIX + "native_player", false)
             smoothSources = p.getBoolean(PREFIX + "smooth_sources", true)
@@ -445,7 +445,7 @@ object Appearance {
     fun reset() {
         touchSwipes = TouchSwipes.Auto
         navPosition = NavPosition.Floating; navStyle = NavStyle.Hover; cornerRadius = 12; density = Density.Standard
-        posterSize = PosterSize.Large; backdrop = Backdrop.Black; buttonStyle = ButtonStyle.White; surfaceTint = SurfaceTint.Balanced; navAccentPill = false; glass = true; motion = Motion.Full; performance = PerformanceMode.Auto; uiScale = 1f
+        posterSize = PosterSize.Large; backdrop = Backdrop.Black; buttonStyle = ButtonStyle.Solid; surfaceTint = SurfaceTint.Balanced; navAccentPill = true; glass = false; motion = Motion.Reduced; performance = PerformanceMode.Auto; uiScale = 1f
         playerStyle = PlayerStyle.Modern; startupAnimation = true; hoverZoom = true; smoothMotion = true; nativePlayer = false; smoothSources = true; downloadQuality = com.lagradost.desktop.net.DownloadQuality.Fhd; hideTitleBar = true; upscaler = Upscaler.Off; autoSkipStamps = false; autoSkipDelay5s = false; showRemainingTime = false; dockAutoHide = false; dimmer = 0f; tmdbEnabled = true; seekPreviews = true; controlsHideSeconds = 2; controlsGuard = true; tmdbRegion = ""; theme = Themes.DEFAULT_ID; palette = Themes.DEFAULT_ID; themeGlow = false; skinLayout = true; hideSpoilers = true; hideSpoilerTitles = false
         FluentSettings.chooseAccent(null)
         FluentSettings.chooseButtonColor(null)
