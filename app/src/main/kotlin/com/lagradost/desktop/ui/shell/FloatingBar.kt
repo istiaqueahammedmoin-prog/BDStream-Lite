@@ -104,7 +104,13 @@ internal fun FloatingTopBar() {
                 Box(Modifier.width(6.dp))
             }
             // a window with its title bar above the app already shows the logo there: not twice
-            if (!com.lagradost.desktop.platform.WinChrome.windowedBar) brandLogo?.let { androidx.compose.foundation.Image(it, "CloudStream", Modifier.size(26.dp)) }
+            if (!com.lagradost.desktop.platform.WinChrome.windowedBar) {
+                brandLogo?.let { androidx.compose.foundation.Image(it, "Mstream", Modifier.size(26.dp)) }
+                if (Appearance.theme == "gold" && wide) {
+                    Box(Modifier.width(8.dp))
+                    FText("Mstream", style = Fluent.type.bodyStrong, color = Fluent.colors.accentText, maxLines = 1, softWrap = false)
+                }
+            }
             Box(Modifier.weight(1f))
             // a window of half a screen (snapped, or the smallest): the search and reload buttons would sit under the capsule; Ctrl+K and the Search page remain
             if (onHome) {
@@ -164,6 +170,7 @@ private fun NavCapsule(compact: Boolean, modifier: Modifier) {
     // the default (classic) look is a dark glass capsule; in Light mode it is white glass with dark ink and a dark selected pill (a dark slab on a light page looked heavy)
     val light = !c.dark
     val isClassic = Appearance.theme == "classic" && !light
+    val gold = Appearance.theme == "gold"
     val pillShape = RoundedCornerShape(19.dp)
     // laid out left to right in every language (the pill glides to a measured x); in Arabic the items come in the opposite order
     LeftToRight { rtl ->
@@ -171,10 +178,10 @@ private fun NavCapsule(compact: Boolean, modifier: Modifier) {
         // a maximized window has no title bar of its own: the top band answers Windows as a caption (drag, double click) unless a control says otherwise
         modifier
             .noWindowDrag("capsule")
-            .shadow(if (light) 14.dp else 24.dp, shape, clip = false, ambientColor = if (light) Color(0x40000000) else Color.Black, spotColor = if (light) Color(0x40000000) else Color.Black)
+            .let { if (gold) it else it.shadow(if (light) 14.dp else 24.dp, shape, clip = false, ambientColor = if (light) Color(0x40000000) else Color.Black, spotColor = if (light) Color(0x40000000) else Color.Black) }
             .clip(shape)
             .background(if (isClassic) Color(0xD90B0B10) else c.flyout.copy(alpha = if (light) 0.94f else if (Appearance.glass) 0.88f else 0.98f), shape)
-            .hairBorder(if (isClassic) Color(0x2BFFFFFF) else if (light) c.stroke else c.strokeStrong.copy(alpha = 0.55f), shape)
+            .hairBorder(if (gold) c.accent.copy(alpha = 0.22f) else if (isClassic) Color(0x2BFFFFFF) else if (light) c.stroke else c.strokeStrong.copy(alpha = 0.55f), shape)
             .padding(4.dp),
     ) {
         if (target != null && selected >= 0) {
