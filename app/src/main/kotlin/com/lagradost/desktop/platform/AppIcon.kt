@@ -3,9 +3,10 @@ package com.lagradost.desktop.platform
 import java.awt.RenderingHints
 import java.awt.Window
 import java.awt.image.BufferedImage
-import javax.imageio.ImageIO
+import java.awt.Color
+import java.awt.geom.Path2D
 
-/** The CloudStream logo for the taskbar, Alt+Tab and the window; the exe itself gets icon.ico from the packaging */
+/** The BDStream Gold logo for the taskbar, Alt+Tab and the window; the exe itself gets icon.ico from the packaging */
 object AppIcon {
     private val SIZES = intArrayOf(16, 20, 24, 32, 40, 48, 64, 128, 256)
 
@@ -14,7 +15,7 @@ object AppIcon {
 
     /** Own identity for the taskbar (not "java"), so the window shows its own icon and groups under it */
     fun setAppId() {
-        runCatching { com.sun.jna.platform.win32.Shell32.INSTANCE.SetCurrentProcessExplicitAppUserModelID(com.sun.jna.WString("CloudStream.Desktop")) }
+        runCatching { com.sun.jna.platform.win32.Shell32.INSTANCE.SetCurrentProcessExplicitAppUserModelID(com.sun.jna.WString("BDStreamLite.Desktop")) }
     }
 
     /** Scales the icon in the background at start; getScaledInstance on the UI thread took 1.7 s while the window opened */
@@ -23,7 +24,25 @@ object AppIcon {
     }
 
     private fun build(): List<BufferedImage>? {
-        val source = AppIcon::class.java.classLoader.getResourceAsStream("app-icon.png")?.use { ImageIO.read(it) } ?: return null
+        val source = BufferedImage(256, 256, BufferedImage.TYPE_INT_ARGB)
+        val g = source.createGraphics()
+        try {
+            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            g.color = Color(0x0D0D0D)
+            g.fillRoundRect(4, 4, 248, 248, 62, 62)
+            g.color = Color(0xD4AF37)
+            g.stroke = java.awt.BasicStroke(5f)
+            g.drawRoundRect(7, 7, 242, 242, 58, 58)
+            val play = Path2D.Float().apply {
+                moveTo(94.0, 65.0)
+                lineTo(184.0, 128.0)
+                lineTo(94.0, 191.0)
+                closePath()
+            }
+            g.fill(play)
+        } finally {
+            g.dispose()
+        }
         return SIZES.map { scale(source, it) }
     }
 
