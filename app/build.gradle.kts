@@ -843,20 +843,20 @@ compose.desktop {
             // native files the app loads straight from the install folder (app/resources): libmpv and the WebView2 loader
             appResourcesRootDir.set(project.layout.projectDirectory.dir("native"))
             targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Dmg)
-            packageName = "CloudStream"
+            packageName = "Mstream"
             packageVersion = desktopVersion
-            description = "CloudStream for desktop"
-            vendor = "CloudStream Desktop"
+            description = "Mstream for desktop"
+            vendor = "Mstream"
             modules("java.sql", "java.naming", "jdk.unsupported", "jdk.crypto.ec", "java.management", "jdk.management", "java.net.http", "jdk.accessibility", "jdk.httpserver", "jdk.localedata", "jdk.charsets")
             // Windows certificate store (TrustStore reads it); the module exists only in a Windows JDK
             if (System.getProperty("os.name").lowercase().contains("win")) modules("jdk.crypto.mscapi")
             windows {
                 iconFile.set(project.file("src/main/icons/icon.ico"))
-                menuGroup = "CloudStream"
+                menuGroup = "Mstream"
                 shortcut = true
                 dirChooser = true
                 perUserInstall = true
-                upgradeUuid = "8f7a1c2e-8d5a-4b1e-9f0e-6f1c9d3a2b7c"
+                upgradeUuid = "b682a243-7dcf-4c05-bb93-87f91b961a67"
             }
             linux {
                 iconFile.set(project.file("src/main/icons/icon.png"))
@@ -920,7 +920,7 @@ fun trainStartupArchive(root: File) {
         File(root, "app/cloudstream.jsa").delete()
         val scratch = File(System.getProperty("java.io.tmpdir"), "cloudstream-cds-training").also { it.deleteRecursively(); it.mkdirs() }
         val port = 8793
-        val pb = ProcessBuilder(File(root, "CloudStream.exe").absolutePath).directory(root).redirectErrorStream(true)
+        val pb = ProcessBuilder(File(root, "Mstream.exe").absolutePath).directory(root).redirectErrorStream(true)
         pb.environment()["JAVA_TOOL_OPTIONS"] = "-Dcloudstream.data=${scratch.absolutePath} -Dcloudstream.devport=$port -Dcloudstream.ipcport=52998"
         val proc = pb.start()
         Thread { runCatching { proc.inputStream.readBytes() } }.apply { isDaemon = true }.start()
@@ -954,14 +954,14 @@ fun trainStartupArchive(root: File) {
     }.onFailure { println("start-up archive: start-up archive skipped: $it") }
 }
 
-// Portable build: ./gradlew :app:portableDist -> dist/CloudStream-Portable/CloudStream.exe
+// Portable build: ./gradlew :app:portableDist -> dist/Mstream-Portable/Mstream.exe
 // Nothing to install; because of portable.txt everything the app stores goes to the data folder next to the exe.
 tasks.register<Copy>("portableDist") {
     group = "distribution"
-    description = "Portable app folder (no installer) in dist/CloudStream-Portable"
+    description = "Portable app folder (no installer) in dist/Mstream-Portable"
     dependsOn("createDistributable")
-    val target = rootProject.layout.projectDirectory.dir("dist/CloudStream-Portable")
-    from(layout.buildDirectory.dir("compose/binaries/main/app/CloudStream"))
+    val target = rootProject.layout.projectDirectory.dir("dist/Mstream-Portable")
+    from(layout.buildDirectory.dir("compose/binaries/main/app/Mstream"))
     from("src/main/splash") { into("app") }
     into(target)
     doFirst {
@@ -970,12 +970,12 @@ tasks.register<Copy>("portableDist") {
     }
     doLast {
         target.file("portable.txt").asFile.writeText(
-            "CloudStream portable mode.\r\n" +
-                "While this file (or a data folder) is next to CloudStream.exe, settings, extensions and caches are kept in the data folder here.\r\n" +
+            "Mstream portable mode.\r\n" +
+                "While this file (or a data folder) is next to Mstream.exe, settings, extensions and caches are kept in the data folder here.\r\n" +
                 "Move or copy this whole folder to take everything with you; delete it to remove everything.\r\n",
         )
         // for a window that flickers or is blank: starts the app drawing with the processor (and keeps that choice, see Graphics.choiceFromArgs)
-        target.file("CloudStream (safe graphics).cmd").asFile.writeText("@echo off\r\nstart \"\" \"%~dp0CloudStream.exe\" --safe-graphics\r\n")
+        target.file("Mstream (safe graphics).cmd").asFile.writeText("@echo off\r\nstart \"\" \"%~dp0Mstream.exe\" --safe-graphics\r\n")
         compressRuntime(target.asFile)
         trainStartupArchive(target.asFile)
     }
@@ -988,8 +988,8 @@ tasks.register<Zip>("portableZip") {
     group = "distribution"
     description = "Portable zip of a release in dist/release (no data folder)"
     dependsOn("portableDist")
-    from(rootProject.layout.projectDirectory.dir("dist/CloudStream-Portable")) { exclude("data", "data/**") }
-    archiveFileName.set("CloudStream-$desktopVersion-windows-x64-portable.zip")
+    from(rootProject.layout.projectDirectory.dir("dist/Mstream-Portable")) { exclude("data", "data/**") }
+    archiveFileName.set("Mstream-$desktopVersion-windows-x64-portable.zip")
     destinationDirectory.set(rootProject.layout.projectDirectory.dir("dist/release"))
 }
 
@@ -1003,13 +1003,13 @@ tasks.register<Tar>("linuxTar") {
     compression = Compression.GZIP
     // Gradle 9 makes archives reproducible with every file 644: the launcher, the Java runtime and its helpers must stay executable
     useFileSystemPermissions()
-    into("CloudStream") {
-        from(layout.buildDirectory.dir("compose/binaries/main/app/CloudStream"))
+    into("Mstream") {
+        from(layout.buildDirectory.dir("compose/binaries/main/app/Mstream"))
         from("src/main/splash") { into("lib/app") }
         from(rootProject.layout.projectDirectory.file("tools/linux/README-LINUX.txt"))
         from(rootProject.layout.projectDirectory.file("tools/linux/install-desktop-entry.sh")) { filePermissions { unix("755") } }
     }
-    archiveFileName.set("CloudStream-$desktopVersion-linux-x64.tar.gz")
+    archiveFileName.set("Mstream-$desktopVersion-linux-x64.tar.gz")
     destinationDirectory.set(rootProject.layout.projectDirectory.dir("dist/release"))
 }
 
@@ -1022,7 +1022,7 @@ tasks.register("installerMsi") {
     group = "distribution"
     description = "Windows installer (MSI) in dist/release"
     dependsOn("createDistributable")
-    val image = layout.buildDirectory.dir("compose/binaries/main/app/CloudStream")
+    val image = layout.buildDirectory.dir("compose/binaries/main/app/Mstream")
     val staging = layout.buildDirectory.dir("installer")
     val splash = layout.projectDirectory.dir("src/main/splash")
     val icon = layout.projectDirectory.file("src/main/icons/icon.ico")
@@ -1030,7 +1030,7 @@ tasks.register("installerMsi") {
     val version = desktopVersion
     doLast {
         val stage = staging.get().asFile.also { it.deleteRecursively(); it.mkdirs() }
-        val root = File(stage, "CloudStream")
+        val root = File(stage, "Mstream")
         image.get().asFile.copyRecursively(root, overwrite = true)
         splash.asFile.copyRecursively(File(root, "app"), overwrite = true)
         compressRuntime(root)
@@ -1038,14 +1038,14 @@ tasks.register("installerMsi") {
         val jpackage = File(System.getProperty("java.home"), "bin/jpackage.exe")
         val command = listOf(
             jpackage.absolutePath, "--type", "msi", "--app-image", root.absolutePath, "--dest", stage.absolutePath,
-            "--name", "CloudStream", "--app-version", version, "--vendor", "CloudStream Desktop", "--description", "CloudStream for desktop",
-            "--icon", icon.asFile.absolutePath, "--win-per-user-install", "--win-menu", "--win-menu-group", "CloudStream",
-            "--win-shortcut", "--win-dir-chooser", "--win-upgrade-uuid", "8f7a1c2e-8d5a-4b1e-9f0e-6f1c9d3a2b7c",
+            "--name", "Mstream", "--app-version", version, "--vendor", "Mstream", "--description", "Mstream for desktop",
+            "--icon", icon.asFile.absolutePath, "--win-per-user-install", "--win-menu", "--win-menu-group", "Mstream",
+            "--win-shortcut", "--win-dir-chooser", "--win-upgrade-uuid", "b682a243-7dcf-4c05-bb93-87f91b961a67",
         )
         val proc = ProcessBuilder(command).directory(stage).redirectErrorStream(true).start()
         val log = proc.inputStream.bufferedReader().readText()
         if (proc.waitFor() != 0) throw GradleException("jpackage failed (is the WiX Toolset 3.x on PATH?):\n$log")
-        val built = File(stage, "CloudStream-$version.msi")
+        val built = File(stage, "Mstream-$version.msi")
         // jpackage's installer deletes the whole install folder when an older version is removed, data folder included (it wiped 826 MB of a user's
         // data on an upgrade): tools/patch-msi.ps1 makes the upgrade keep the data and stops the product from wiping its folder
         val patcher = ProcessBuilder(
@@ -1056,7 +1056,7 @@ tasks.register("installerMsi") {
         if (patcher.waitFor() != 0) throw GradleException("patching the MSI failed:\n$patchLog")
         println(patchLog.trim())
         val out = dest.asFile.also { it.mkdirs() }
-        val msi = File(out, "CloudStream-$version-windows-x64.msi")
+        val msi = File(out, "Mstream-$version-windows-x64.msi")
         built.copyTo(msi, overwrite = true)
         println("installerMsi: ${msi.absolutePath} (${msi.length() / 1_048_576} MB)")
     }
