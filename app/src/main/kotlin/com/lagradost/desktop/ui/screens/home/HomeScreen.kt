@@ -542,13 +542,15 @@ private fun HomeHero(all: List<LoadResponse>, height: Dp, compact: Boolean, widt
             if (found != null && com.lagradost.desktop.tmdb.Tmdb.sameTitle(item.name, found.title)) art[item.url] = found
         }
     }
+    val gold = com.lagradost.desktop.ui.fluent.Appearance.theme == "gold"
+    val heroIndicator = if (gold) Fluent.colors.accent else Color.White
     com.lagradost.desktop.ui.shell.AmbientArtwork(current.backgroundPosterUrl ?: current.posterUrl, current.posterHeaders)
     Box(Modifier.fillMaxWidth().height(height).hoverable(source)) {
         Crossfade(current, animationSpec = com.lagradost.desktop.ui.fluent.FluentMotion.tweenStd(900), label = "heroBackdrop") { item -> HeroBackdrop(item, art[item.url]?.backdrop, scroll) }
         AnimatedContent(
             current,
             // the text leaves a little slower than the page and fades as it goes under the bar
-            modifier = Modifier.graphicsLayer { val s = scroll().coerceAtMost(height.toPx()); translationY = s * 0.18f; alpha = (1f - s / (height.toPx() * 0.5f)).coerceIn(0f, 1f) },
+            modifier = Modifier.graphicsLayer { val s = scroll().coerceAtMost(height.toPx()); translationY = s * (if (gold) 0.06f else 0.18f); alpha = (1f - s / (height.toPx() * (if (gold) 0.85f else 0.5f))).coerceIn(0f, 1f) },
             transitionSpec = {
                 (fadeIn(com.lagradost.desktop.ui.fluent.FluentMotion.tweenIn(420)) + androidx.compose.animation.slideInHorizontally(com.lagradost.desktop.ui.fluent.FluentMotion.tweenIn(520)) { -it / 14 }) togetherWith
                     fadeOut(com.lagradost.desktop.ui.fluent.FluentMotion.tweenOut(160))
@@ -556,14 +558,14 @@ private fun HomeHero(all: List<LoadResponse>, height: Dp, compact: Boolean, widt
             label = "heroText",
         ) { item -> HeroText(item, compact, height, art[item.url]?.logo) }
         if (items.size > 1) {
-            if (compact) {
+            if (compact || gold) {
                 // slim segments at the right: the shown one fills while it is on screen (hovering the banner holds it)
                 Row(Modifier.align(Alignment.BottomEnd).padding(end = 36.dp, bottom = 30.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     items.forEachIndexed { i, _ ->
                         val w by androidx.compose.animation.core.animateDpAsState(if (i == index) 34.dp else 18.dp, com.lagradost.desktop.ui.fluent.FluentMotion.tweenIn(320), label = "seg")
                         Box(Modifier.size(w, 14.dp).clickableNoRipple { progress.floatValue = 0f; index = i }, contentAlignment = Alignment.Center) {
                             Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color(0x4DFFFFFF))) {
-                                if (i == index) Box(Modifier.fillMaxHeight().fillMaxWidth(if (hovered) 1f else progress.floatValue).background(Color.White))
+                                if (i == index) Box(Modifier.fillMaxHeight().fillMaxWidth(if (hovered) 1f else progress.floatValue).background(heroIndicator))
                             }
                         }
                     }
@@ -648,7 +650,8 @@ internal fun HeroBackdrop(item: LoadResponse, tmdbBackdrop: String? = null, scro
 @Composable
 private fun HeroText(item: LoadResponse, compact: Boolean, height: Dp, tmdbLogo: String? = null) {
     val c = Fluent.colors
-    val bottomPad = if (compact) 56.dp else 84.dp
+    val gold = com.lagradost.desktop.ui.fluent.Appearance.theme == "gold"
+    val bottomPad = if (gold) 46.dp else if (compact) 56.dp else 84.dp
     // what is left below the top bar: the block never reaches under it
     val room = height - com.lagradost.desktop.ui.shell.TopBarHeight - bottomPad - 8.dp
     val showPlot = room >= 300.dp
@@ -656,7 +659,7 @@ private fun HeroText(item: LoadResponse, compact: Boolean, height: Dp, tmdbLogo:
     Box(Modifier.fillMaxSize()) {
         Column(
             Modifier.align(Alignment.BottomStart).padding(start = gutter, bottom = bottomPad).widthIn(max = 620.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(if (gold) 10.dp else 16.dp),
         ) {
             val logo = item.logoUrl ?: tmdbLogo
             com.lagradost.desktop.ui.fluent.TitleMark(logo, item.posterHeaders, item.name, if (tight) 60.dp else if (compact) 76.dp else 104.dp, 460.dp) {
