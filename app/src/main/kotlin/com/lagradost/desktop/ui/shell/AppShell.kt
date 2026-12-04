@@ -936,7 +936,7 @@ private fun BrandMark(expanded: Boolean) {
         brandLogo?.let { androidx.compose.foundation.Image(it, "Mstream", Modifier.size(32.dp)) }
         if (expanded) {
             Box(Modifier.width(12.dp))
-            FText("Mstream", style = Fluent.type.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = c.text, maxLines = 1, softWrap = false)
+            FText("Mstream", style = Fluent.type.bodyLarge.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = c.accentText, maxLines = 1, softWrap = false)
         }
     }
 }
