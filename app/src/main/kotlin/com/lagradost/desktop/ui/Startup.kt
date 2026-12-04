@@ -173,7 +173,7 @@ fun StartupReveal(content: @Composable () -> Unit) {
                 val phase by motion.animateFloat(0f, 1f, infiniteRepeatable(tween(1300, easing = LinearEasing), RepeatMode.Restart))
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     // the logo sits exactly where the native splash showed it
-                    if (logo != null) Image(logo, "CloudStream", Modifier.size(Startup.LOGO_DP.dp))
+                    if (logo != null) Image(logo, "Mstream", Modifier.size(Startup.LOGO_DP.dp))
                     Box(Modifier.height(28.dp))
                     // one slim indeterminate line
                     Box(
