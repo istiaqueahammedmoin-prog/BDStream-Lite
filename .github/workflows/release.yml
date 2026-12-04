@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (e.g. 1.0.3)"
+        description: "Release version (fixed at 1.0.0 on this branch)"
         required: false
 
 permissions:
@@ -41,14 +41,26 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Mstream-v0.9-test-reports
+          name: Mstream-v1.0-test-reports
           path: |
             app/build/reports/tests/
             android/build/reports/tests/
           if-no-files-found: warn
 
-      - name: Build portable Windows ZIP only
-        run: ./gradlew :app:portableZip -PmstreamLite=true --no-daemon
+      - name: Check Windows installer toolchain
+        shell: pwsh
+        run: |
+          if (-not (Get-Command candle.exe -ErrorAction SilentlyContinue)) {
+            $wixBin = Join-Path ${env:ProgramFiles(x86)} "WiX Toolset v3.14/bin"
+            if (Test-Path (Join-Path $wixBin "candle.exe")) {
+              $wixBin | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+            } else {
+              throw "WiX 3.x candle.exe not found"
+            }
+          }
+
+      - name: Build portable Windows ZIP and MSI installer
+        run: ./gradlew :app:portableZip :app:installerMsi -PmstreamLite=true --no-daemon
 
       - name: Measure package and choose smallest archive
         shell: pwsh
@@ -58,7 +70,7 @@ jobs:
           $zip = $zip[0]
           $stage = Join-Path $env:RUNNER_TEMP "mstream-size-audit"
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath $stage -Force
-          $required = @("Mstream.exe", "portable.txt", "app/Mstream.cfg", "app/splash.png", "app/resources/mpv-2.dll", "app/skiko-windows-x64.dll", "runtime/lib/modules", "runtime/bin/server/jvm.dll")
+          $required = @("Mstream.exe", "portable.txt", "app/Mstream.cfg", "app/splash.png", "app/resources/mpv-2.dll", "app/skiko-windows-x64.dll", "runtime/lib/modules", "runtime/bin/server/jvm.dll", "LICENSE")
           foreach ($relative in $required) {
             $item = Get-Item -LiteralPath (Join-Path $stage $relative) -ErrorAction Stop
             if ($item.PSIsContainer -or $item.Length -eq 0) { throw "Missing or empty required file: $relative" }
@@ -81,7 +93,7 @@ jobs:
           $summary += "", "Total extracted size: $([math]::Round($total / 1MB, 2)) MiB", "Original ZIP: $([math]::Round($zip.Length / 1MB, 2)) MiB"
           $seven = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source
           if (-not $seven) { $seven = Join-Path $env:ProgramFiles "7-Zip/7z.exe" }
-          $archive = Join-Path $out "Mstream-Gold-v0.9-stability-windows-x64.7z"
+          $archive = Join-Path $out "Mstream-Gold-v1.0.0-windows-x64.7z"
           $selected = $false
           if (Test-Path $seven) {
             Push-Location $stage
@@ -99,7 +111,7 @@ jobs:
           }
           if (-not $selected) {
             if (Test-Path $archive) { Remove-Item -LiteralPath $archive -Force }
-            $archive = Join-Path $out "Mstream-Gold-v0.9-stability-windows-x64.zip"
+            $archive = Join-Path $out "Mstream-Gold-v1.0.0-windows-x64.zip"
             Copy-Item -LiteralPath $zip.FullName -Destination $archive
           }
           $summary += "Selected: $([IO.Path]::GetFileName($archive))", "Selected download: $([math]::Round((Get-Item $archive).Length / 1MB, 2)) MiB", "", "Lite excludes optional startup acceleration archives; playback and extension dependencies are retained."
@@ -112,7 +124,30 @@ jobs:
       - name: Upload smallest verified portable archive
         uses: actions/upload-artifact@v4
         with:
-          name: Mstream-Gold-v0.9-stability
+          name: Mstream-Gold-v1.0.0
           path: dist/compact/*
+          compression-level: 0
+          if-no-files-found: error
+
+      - name: Validate official release packages and write checksums
+        shell: pwsh
+        run: |
+          $zip = Get-Item "dist/release/Mstream-1.0.0-windows-x64-portable.zip" -ErrorAction Stop
+          $msi = Get-Item "dist/release/Mstream-1.0.0-windows-x64.msi" -ErrorAction Stop
+          if ($msi.Length -lt 1MB) { throw "MSI appears incomplete" }
+          $lines = @($zip, $msi) | ForEach-Object {
+            $hash = Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256
+            "$($hash.Hash.ToLowerInvariant())  $($_.Name)"
+          }
+          $lines | Set-Content "dist/release/SHA256SUMS.txt" -Encoding ascii
+
+      - name: Upload standard portable ZIP and MSI for release and updates
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mstream-v1.0.0-Windows-Release
+          path: |
+            dist/release/Mstream-1.0.0-windows-x64-portable.zip
+            dist/release/Mstream-1.0.0-windows-x64.msi
+            dist/release/SHA256SUMS.txt
           compression-level: 0
           if-no-files-found: error
