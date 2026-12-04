@@ -31,25 +31,56 @@ jobs:
       - name: Build portable Windows ZIP only
         run: ./gradlew :app:portableZip --no-daemon
 
-      - name: Name portable package
+      - name: Measure package and choose smallest archive
         shell: pwsh
         run: |
           $zip = @(Get-ChildItem "dist/release/*-windows-x64-portable.zip")
           if ($zip.Count -ne 1) { throw "Expected exactly one portable ZIP" }
-          Rename-Item $zip[0].FullName "Mstream-Gold-v0.3-windows-x64-portable.zip"
-
-      - name: Print SHA-256 checksums
-        shell: pwsh
-        run: |
-          Get-ChildItem "dist/release/*" | ForEach-Object {
-            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash
-            Write-Host "$($_.Name)  SHA256: $hash"
+          $zip = $zip[0]
+          $stage = Join-Path $env:RUNNER_TEMP "mstream-size-audit"
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath $stage -Force
+          $out = Join-Path $PWD "dist/compact"
+          New-Item -ItemType Directory -Path $out -Force | Out-Null
+          $summary = @("## Mstream package size audit", "", "| Largest packaged files | MiB |", "| --- | ---: |")
+          $files = @(Get-ChildItem -LiteralPath $stage -File -Recurse -Force)
+          foreach ($file in ($files | Sort-Object Length -Descending | Select-Object -First 25)) {
+            $relative = [IO.Path]::GetRelativePath($stage, $file.FullName)
+            $summary += "| $relative | $([math]::Round($file.Length / 1MB, 2)) |"
           }
+          $total = ($files | Measure-Object Length -Sum).Sum
+          $summary += "", "Total extracted size: $([math]::Round($total / 1MB, 2)) MiB", "Original ZIP: $([math]::Round($zip.Length / 1MB, 2)) MiB"
+          $seven = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source
+          if (-not $seven) { $seven = Join-Path $env:ProgramFiles "7-Zip/7z.exe" }
+          $archive = Join-Path $out "Mstream-Gold-v0.4-compact-windows-x64.7z"
+          $selected = $false
+          if (Test-Path $seven) {
+            Push-Location $stage
+            try {
+              & $seven a -t7z -mx=7 -m0=LZMA2 -md=32m -ms=on -mmt=2 $archive ".\*"
+              $code = $LASTEXITCODE
+            } finally { Pop-Location }
+            if ($code -eq 0 -and (Test-Path $archive)) {
+              & $seven t $archive
+              if ($LASTEXITCODE -eq 0 -and (Get-Item $archive).Length -lt $zip.Length) {
+                $selected = $true
+              }
+              $summary += "7z archive: $([math]::Round((Get-Item $archive).Length / 1MB, 2)) MiB"
+            }
+          }
+          if (-not $selected) {
+            if (Test-Path $archive) { Remove-Item -LiteralPath $archive -Force }
+            $archive = Join-Path $out "Mstream-Gold-v0.4-compact-windows-x64.zip"
+            Copy-Item -LiteralPath $zip.FullName -Destination $archive
+          }
+          $summary += "Selected: $([IO.Path]::GetFileName($archive))", "Selected download: $([math]::Round((Get-Item $archive).Length / 1MB, 2)) MiB", "", "Compression changes download size only; runtime files are retained."
+          $summary | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+          $summary | Write-Output
+          Get-FileHash -LiteralPath $archive -Algorithm SHA256 | Format-List
 
-      - name: Upload portable Windows package
+      - name: Upload smallest verified portable archive
         uses: actions/upload-artifact@v4
         with:
-          name: Mstream-Gold-v0.3
-          path: |
-            dist/release/Mstream-Gold-v0.3-windows-x64-portable.zip
+          name: Mstream-Gold-v0.4-compact
+          path: dist/compact/*
+          compression-level: 0
           if-no-files-found: error
