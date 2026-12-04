@@ -39,7 +39,14 @@ object Themes {
         null, null, null, "Default dark look",
     )
 
+    val gold = ThemePreset(
+        "gold", "BDStream Gold", Color(0xFFD4AF37),
+        Color(0xFF000000), Color(0xFF0D0D0D), Color(0xFF191919), Color(0xFFF5F5F5),
+        subtitle = "Pure black & metallic gold",
+    )
+
     val all: List<ThemePreset> = listOf(
+        gold,
         ThemePreset(
             "slate", "Slate", Color(0xFF3B82F6),
             Color(0xFF111318), Color(0xFF171A21), Color(0xFF1F242D), Color(0xFFCBD5E1),
@@ -149,10 +156,10 @@ object Themes {
         ),
     )
 
-    fun byId(id: String?): ThemePreset = if (id == null) classic else all.firstOrNull { it.id == id } ?: specials.firstOrNull { it.id == id } ?: classic
+    fun byId(id: String?): ThemePreset = if (id == null) gold else if (id == classic.id) classic else all.firstOrNull { it.id == id } ?: specials.firstOrNull { it.id == id } ?: classic
 
-    /** The first start (nothing saved) and "Reset to default" get Classic: the plain Windows colours (the other themes are a choice in Settings > Appearance) */
-    const val DEFAULT_ID = "classic"
+    /** First start and reset use BDStream Gold. Classic remains selectable. */
+    const val DEFAULT_ID = "gold"
 }
 
 /**
