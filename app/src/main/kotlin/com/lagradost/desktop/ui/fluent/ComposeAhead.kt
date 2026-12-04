@@ -48,14 +48,15 @@ fun lazyPadding(extra: State<Dp>?, top: Dp = 0.dp, bottom: Dp = 0.dp): PaddingVa
 fun rememberComposeAhead(step: Dp = 450.dp): State<Dp>? {
     // High performance: on whatever the PC, sooner, and a screenful further (the rows are ready before the wheel gets there)
     val smooth = Appearance.highPerformance
-    if (System.getProperty("cloudstream.composeahead") == "false" || (com.lagradost.desktop.platform.LowEnd.detected && !smooth)) return null
+    if (System.getProperty("cloudstream.composeahead") == "false" || Appearance.light) return null
     val ahead = remember { mutableStateOf(0.dp) }
-    LaunchedEffect(smooth) {
+    LaunchedEffect(smooth, step) {
+        ahead.value = 0.dp
         // after the page's first frames and its pictures, in steps so that the extra composition does not come as one long frame
-        delay(if (smooth) 900 else 1500)
+        delay(if (smooth) 900 else 1800)
         ahead.value = step
         delay(600)
-        ahead.value = step * 2
+        ahead.value = if (smooth) step * 2 else step * 1.5f
         if (smooth) { delay(600); ahead.value = step * 3; delay(600); ahead.value = step * 4 }
     }
     return ahead
