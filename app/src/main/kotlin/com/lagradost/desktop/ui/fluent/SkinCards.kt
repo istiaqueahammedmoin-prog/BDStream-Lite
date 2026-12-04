@@ -148,11 +148,14 @@ private fun toggleList(item: SearchResponse, saved: Boolean) {
 /** A round button on a card or on the artwork: outlined and dark, or filled white */
 @Composable
 fun SkinCircleButton(glyph: String, tooltip: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 40.dp, filled: Boolean = false) {
+    val c = Fluent.colors
+    val gold = Appearance.theme == "gold"
+    val primary = if (gold) c.accent else Color.White
     val source = rememberInteraction()
     val hovered by source.collectIsHoveredAsState()
     val fill by animateColorAsState(
         when {
-            filled -> if (hovered) Color.White.copy(alpha = 0.85f) else Color.White
+            filled -> if (hovered) primary.copy(alpha = 0.85f) else primary
             hovered -> Color(0x99000000)
             else -> Color(0x66000000)
         },
@@ -161,7 +164,7 @@ fun SkinCircleButton(glyph: String, tooltip: String, onClick: () -> Unit, modifi
     Tooltip(tooltip) {
         Box(
             modifier.size(size).background(fill, CircleShape)
-                .let { if (filled) it else it.border(1.5.dp, if (hovered) Color.White else Color(0x99FFFFFF), CircleShape) }
+                .let { if (filled) it else it.border(1.5.dp, if (hovered && gold) c.accent else if (hovered) Color.White else Color(0x99FFFFFF), CircleShape) }
                 .fluentClickable(source, true, CircleShape, Role.Button, onClick),
             contentAlignment = Alignment.Center,
         ) { Icon(glyph, size = (size.value * 0.45f).dp, tint = if (filled) Color(0xFF111111) else Color.White) }
